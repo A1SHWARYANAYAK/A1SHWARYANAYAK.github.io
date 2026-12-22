@@ -1,7 +1,7 @@
-name: Sync paper notes
+name: Sync research reads
 
 # Copies new paper summaries from the research_notes repo into papers.json.
-# Runs every morning, or straight away from Actions > Sync paper notes > Run workflow.
+# Runs every morning, or straight away from Actions > Sync research reads > Run workflow.
 on:
   schedule:
     - cron: "47 2 * * *" # 08:17 IST
@@ -48,7 +48,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add papers.json
-          git commit -m "Update paper notes"
+          git commit -m "Update research reads"
           git push
           # Pushes made by a workflow may not rebuild the site by themselves.
           gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
