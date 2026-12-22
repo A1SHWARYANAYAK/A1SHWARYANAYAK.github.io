@@ -56,7 +56,8 @@ def rows(doc):
         links = [l for l in page.get_links() if l.get("uri")]
         for row in page_rows:
             spans = [s for _, s in sorted(row["spans"], key=lambda p: p[1]["bbox"][0])]
-            row["text"] = re.sub(r"\s+", " ", " ".join(s["text"] for s in spans)).strip()
+            text = re.sub("[\u200b\u200c\u200d\u2060\ufeff\u00ad]", "", " ".join(s["text"] for s in spans))  # invisible characters
+            row["text"] = re.sub(r"\s+", " ", text).strip()
             row["bold"] = all("bold" in s["font"].lower() or s["flags"] & 16 for s in spans)
             row["italic"] = all(re.search("italic|oblique", s["font"].lower()) or s["flags"] & 2 for s in spans)
             row["size"] = max(s["size"] for s in spans)
