@@ -648,10 +648,13 @@
   </main>
 
   <footer class="site">
-    <div class="wrap">© 2026 Aishwarya Nayak</div>
+    <div class="wrap">© <span id="year">2026</span> Aishwarya Nayak</div>
   </footer>
 
   <script>
+    // Copyright year updates itself
+    document.getElementById("year").textContent = new Date().getFullYear();
+
     // Mobile menu
     const toggle = document.getElementById("menu-toggle");
     const menu = document.getElementById("menu");
