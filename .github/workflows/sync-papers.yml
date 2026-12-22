@@ -1,0 +1,54 @@
+name: Sync paper notes
+
+# Copies new paper summaries from the research_notes repo into papers.json.
+# Runs every morning, or straight away from Actions > Sync paper notes > Run workflow.
+on:
+  schedule:
+    - cron: "47 2 * * *" # 08:17 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: sync-papers
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Get the research notes
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/research_notes
+          # Read-only token, needed only while research_notes is private.
+          token: ${{ secrets.RESEARCH_NOTES_TOKEN || github.token }}
+          path: .notes
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - run: pip install pymupdf==2.3
+
+      - run: python scripts/sync_papers.py .notes papers.json
+
+      - name: Publish if anything changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- papers.json; then
+            echo "No new papers."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add papers.json
+          git commit -m "Update paper notes"
+          git push
+          # Pushes made by a workflow may not rebuild the site by themselves.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Paper Notes | Aishwarya Nayak</title>
+  <meta name="description" content="Short summaries of the AI research papers Aishwarya Nayak has read, month by month." />
+  <meta property="og:title" content="Paper Notes | Aishwarya Nayak" />
+  <meta property="og:description" content="Short summaries of the AI research papers I have read, month by month." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://a1shwaryanayak.github.io/papers.html" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --ink: #15173a;
+      --ink-soft: #2b2e57;
+      --paper: #f7f8fc;
+      --surface: #ffffff;
+      --lilac: #e9e6fb;
+      --lilac-deep: #cfc8f5;
+      --berry: #b4235a;
+      --berry-dark: #8f1a47;
+      --muted: #575b78;
+      --line: #dcdcec;
+      --pass: #2bb673;
+      --fail: #f0616b;
+      --term-text: #e6e7f5;
+      --term-dim: #8f93b8;
+
+      --display: "Bricolage Grotesque", "Segoe UI", sans-serif;
+      --body: "IBM Plex Sans", "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      --wrap: 1120px;
+      --gutter: clamp(20px, 5vw, 48px);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--body);
+      font-size: 17px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: var(--berry); text-underline-offset: 3px; }
+    a:hover { color: var(--berry-dark); }
+    :focus-visible { outline: 3px solid var(--berry); outline-offset: 3px; border-radius: 4px; }
+
+    .wrap { max-width: var(--wrap); margin: 0 auto; padding: 0 var(--gutter); }
+
+    h1, h2, h3 { font-family: var(--display); line-height: 1.1; margin: 0; }
+    h2 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 800; letter-spacing: -0.02em; }
+    h3 { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.01em; }
+    p { margin: 0; }
+
+    /* NAV */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(247, 248, 252, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid transparent;
+      transition: border-color .2s;
+    }
+    .nav.scrolled { border-bottom-color: var(--line); }
+    .nav .wrap { display: flex; align-items: center; justify-content: space-between; height: 68px; gap: 24px; }
+    .brand { font-family: var(--display); font-weight: 800; font-size: 1.2rem; color: var(--ink); text-decoration: none; letter-spacing: -0.01em; }
+    .nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 28px; align-items: center; }
+    .nav ul a { color: var(--muted); text-decoration: none; font-size: .95rem; font-weight: 500; }
+    .nav ul a:hover { color: var(--ink); }
+    .nav ul .nav-papers { position: relative; white-space: nowrap; }
+    @media (max-width: 1000px) { .nav ul { gap: 20px; } }
+    .nav-new { position: absolute; left: 100%; top: -15px; margin-left: -18px; padding: 2px 7px; border-radius: 999px; background: var(--berry); color: #fff; font-size: .68rem; font-weight: 600; line-height: 1.3; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-family: var(--body); font-weight: 600; font-size: .95rem;
+      padding: 12px 22px; border-radius: 999px; text-decoration: none;
+      border: 2px solid var(--ink); transition: background .15s, color .15s;
+    }
+    .btn-solid { background: var(--ink); color: #fff; }
+    .btn-solid:hover { background: var(--berry); border-color: var(--berry); color: #fff; }
+    .btn-line { background: transparent; color: var(--ink); }
+    .btn-line:hover { background: var(--ink); color: #fff; }
+    .nav .btn { padding: 8px 16px; font-size: .9rem; }
+    .nav ul a.btn-solid, .nav ul a.btn-solid:hover { color: #fff; }
+    .menu-toggle { display: none; background: none; border: 0; font: inherit; color: var(--ink); font-weight: 600; cursor: pointer; padding: 8px; }
+
+    @media (max-width: 860px) {
+      .menu-toggle { display: block; }
+      .nav ul {
+        display: none; position: absolute; top: 68px; left: 0; right: 0;
+        flex-direction: column; align-items: flex-start; gap: 0;
+        background: var(--paper); border-bottom: 1px solid var(--line); padding: 8px var(--gutter) 20px;
+      }
+      .nav ul.open { display: flex; }
+      .nav ul li { width: 100%; }
+      .nav ul a { display: block; padding: 12px 0; font-size: 1.05rem; }
+      .nav-new { position: static; margin-left: 8px; vertical-align: 3px; }
+      .nav ul .btn { margin-top: 8px; display: inline-flex; padding: 10px 18px; }
+    }
+    .nav ul a[aria-current] { color: var(--ink); }
+
+    /* PAPER NOTES */
+    main { padding: clamp(40px, 6vw, 72px) 0 clamp(64px, 9vw, 112px); min-height: 80vh; }
+    h1 { font-size: clamp(2.3rem, 5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; }
+    .intro { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 24px 40px; margin-bottom: clamp(32px, 5vw, 56px); }
+    .intro p { margin-top: 14px; color: var(--muted); max-width: 34em; }
+    .find { flex: 0 1 300px; }
+    .find label, .pick label { display: block; font-size: .9rem; font-weight: 600; margin-bottom: 6px; }
+    .find input, .pick select { width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--surface); border: 1px solid #8a8da8; border-radius: 12px; padding: 10px 14px; }
+
+    .shelf { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: clamp(32px, 6vw, 80px); align-items: start; }
+    .months { position: sticky; top: 92px; max-height: calc(100vh - 116px); overflow-y: auto; }
+    .months summary { cursor: pointer; font-family: var(--display); font-weight: 700; padding: 8px 14px; }
+    .months ul { list-style: none; margin: 0 0 12px; padding: 0; }
+    .months a { display: block; padding: 9px 14px; border-radius: 10px; color: var(--muted); font-weight: 500; text-decoration: none; }
+    .months a:hover { background: var(--lilac); color: var(--ink); }
+    .months a[aria-current] { background: var(--ink); color: #fff; }
+    .pick { display: none; }
+
+    #month-title { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+    .papers { margin-top: 20px; border-bottom: 1px solid var(--line); }
+    .paper { border-top: 1px solid var(--line); scroll-margin-top: 84px; }
+    .paper summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 24px; gap: 12px; padding: 20px 0; align-items: start; }
+    .paper summary::-webkit-details-marker { display: none; }
+    .paper .n { font-family: var(--display); font-weight: 700; font-size: 1.2rem; line-height: 1.3; color: var(--berry); }
+    .paper h3 { font-size: 1.2rem; line-height: 1.3; }
+    .paper summary:hover h3 { color: var(--berry); }
+    .paper .title { display: block; margin-top: 4px; color: var(--muted); font-size: .95rem; line-height: 1.45; }
+    .paper svg { margin-top: 3px; color: var(--muted); transition: transform .2s; }
+    .paper[open] svg { transform: rotate(180deg); }
+    .paper .body { padding: 0 36px 28px calc(2.2em + 12px); max-width: 46em; }
+    .paper .body a { display: inline-block; margin-top: 14px; font-weight: 600; }
+    .theme { margin-top: 28px; background: var(--lilac); border-radius: 16px; }
+    .theme summary { cursor: pointer; font-weight: 600; padding: 16px 22px; }
+    .theme p { padding: 0 22px 22px; max-width: 46em; }
+    .message { margin-top: 20px; color: var(--muted); }
+    @media (prefers-reduced-motion: reduce) { .paper svg { transition: none; } }
+
+    @media (max-width: 860px) {
+      .shelf { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+      .months { display: none; }
+      .pick { display: block; }
+      .find { flex-basis: 100%; }
+      .paper .body { padding: 0 0 24px; }
+      .paper summary { grid-template-columns: 1.6em minmax(0, 1fr) 24px; }
+    }
+
+    footer.site { padding: 28px 0 40px; color: var(--muted); font-size: .88rem; }
+  </style>
+</head>
+
+<body>
+
+  <nav class="nav" id="nav" aria-label="Main">
+    <div class="wrap">
+      <a class="brand" href="index.html">Aishwarya Nayak</a>
+      <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="menu">Menu</button>
+      <ul id="menu">
+        <li><a href="index.html#about">About</a></li>
+        <li><a href="index.html#experience">Experience</a></li>
+        <li><a href="index.html#skills">Skills</a></li>
+        <li><a href="index.html#projects">Projects</a></li>
+        <li><a class="nav-papers" aria-current="page" href="papers.html">Paper Notes<span class="nav-new">New</span></a></li>
+        <li><a href="index.html#credentials">Credentials</a></li>
+        <li><a href="index.html#contact">Contact</a></li>
+              </ul>
+    </div>
+  </nav>
+
+  <main>
+    <div class="wrap">
+      <header class="intro">
+        <div>
+          <h1>Paper notes</h1>
+          <p>Short summaries of the AI research papers I've read. Pick a month, then open the ones that interest you.</p>
+        </div>
+        <div class="find">
+          <label for="find">Find a paper</label>
+          <input id="find" type="search" placeholder="Topic or title" autocomplete="off" />
+        </div>
+      </header>
+
+      <div class="shelf">
+        <div>
+          <nav class="months" id="months" aria-label="Months"></nav>
+          <div class="pick"><label for="pick">Month</label><select id="pick"></select></div>
+        </div>
+        <section aria-labelledby="month-title">
+          <h2 id="month-title" aria-live="polite">Loading papers…</h2>
+          <div id="list"></div>
+          <noscript><p class="message">This page needs JavaScript to show the papers.</p></noscript>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site">
+    <div class="wrap">© 2026 Aishwarya Nayak</div>
+  </footer>
+
+  <script>
+    // Mobile menu
+    const toggle = document.getElementById("menu-toggle");
+    const menu = document.getElementById("menu");
+    toggle.addEventListener("click", () => {
+      const open = menu.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open);
+      toggle.textContent = open ? "Close" : "Menu";
+    });
+    menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => {
+      menu.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.textContent = "Menu";
+    }));
+
+    // Nav border once the page scrolls
+    const nav = document.getElementById("nav");
+    const onScroll = () => nav.classList.toggle("scrolled", window.scrollY > 8);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    // Papers come from papers.json, which .github/workflows/sync-papers.yml keeps up to date
+    const $ = id => document.getElementById(id);
+    const el = (tag, props = {}, ...kids) => {
+      const node = Object.assign(document.createElement(tag), props);
+      node.append(...kids);
+      return node;
+    };
+    const names = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    const monthName = m => names[Number(m.slice(5)) - 1];
+    const fullName = m => monthName(m) + " " + m.slice(0, 4);
+    let sets = [];
+
+    function paperRow(p, where) {
+      const row = el("details", { className: "paper", id: "paper-" + p.number });
+      const arrow = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      arrow.setAttribute("viewBox", "0 0 24 24");
+      arrow.setAttribute("width", "22");
+      arrow.setAttribute("aria-hidden", "true");
+      arrow.innerHTML = '<path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+      const head = el("div", {}, el("h3", { textContent: p.topic }), el("span", { className: "title", textContent: p.title }));
+      if (where) head.append(el("span", { className: "title", textContent: where }));
+      const body = el("div", { className: "body" }, el("p", { textContent: p.summary }));
+      if (/^https?:/.test(p.link || "")) body.append(el("a", { href: p.link, target: "_blank", rel: "noopener", textContent: "Read the original paper" }));
+      row.append(el("summary", {}, el("span", { className: "n", textContent: p.number }), head, arrow), body);
+      row.addEventListener("toggle", () => {
+        if (!row.open) return;
+        document.querySelectorAll(".paper[open]").forEach(other => { if (other !== row) other.open = false; });
+        history.replaceState(null, "", "#paper-" + p.number);
+      });
+      return row;
+    }
+
+    function showMonth(set, openNumber) {
+      $("month-title").textContent = fullName(set.month);
+      const papers = el("div", { className: "papers" }, ...set.papers.map(p => paperRow(p)));
+      $("list").replaceChildren(papers);
+      if (set.theme) $("list").append(el("details", { className: "theme" }, el("summary", { textContent: "What ties these papers together" }), el("p", { textContent: set.theme })));
+      markMonth(set.month);
+      const target = openNumber && $("paper-" + openNumber);
+      if (target) { target.open = true; target.scrollIntoView(); }
+    }
+
+    function markMonth(month) {
+      document.querySelectorAll(".months a").forEach(a => {
+        if (a.dataset.month === month) { a.setAttribute("aria-current", "true"); a.closest("details").open = true; }
+        else a.removeAttribute("aria-current");
+      });
+      if (month) $("pick").value = month;
+    }
+
+    // Address bar decides what is shown: #2026-12 is a month, #paper-7 is one paper
+    function route() {
+      $("find").value = "";
+      const hash = location.hash.slice(1);
+      const number = Number((hash.match(/^paper-(\d+)$/) || [])[1]);
+      const set = sets.find(s => s.month === hash || s.papers.some(p => p.number === number)) || sets[0];
+      showMonth(set, number);
+    }
+
+    function search() {
+      const words = $("find").value.toLowerCase().split(/\s+/).filter(Boolean);
+      if (!words.length) return route();
+      const hits = sets.flatMap(s => s.papers
+        .filter(p => words.every(w => (p.topic + " " + p.title).toLowerCase().includes(w)))
+        .map(p => paperRow(p, "Read in " + fullName(s.month))));
+      $("month-title").textContent = hits.length === 1 ? "1 paper found" : hits.length + " papers found";
+      $("list").replaceChildren(hits.length
+        ? el("div", { className: "papers" }, ...hits)
+        : el("p", { className: "message", textContent: "Try a broader word, such as “coding” or “safety”." }));
+      markMonth(null);
+    }
+
+    function buildMonths() {
+      const years = [...new Set(sets.map(s => s.month.slice(0, 4)))];
+      years.forEach((year, i) => {
+        const mine = sets.filter(s => s.month.startsWith(year));
+        $("months").append(el("details", { open: i === 0 }, el("summary", { textContent: year }), el("ul", {}, ...mine.map(s => {
+          const a = el("a", { href: "#" + s.month, textContent: monthName(s.month) });
+          a.dataset.month = s.month;
+          // Clicking the month already in the address bar fires no hashchange, so handle it here
+          a.addEventListener("click", () => { if (location.hash === "#" + s.month) route(); });
+          return el("li", {}, a);
+        }))));
+        $("pick").append(el("optgroup", { label: year }, ...mine.map(s => el("option", { value: s.month, textContent: fullName(s.month) }))));
+      });
+    }
+
+    fetch("papers.json", { cache: "no-cache" })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(data => {
+        sets = data.sets;
+        buildMonths();
+        route();
+        window.addEventListener("hashchange", route);
+        $("find").addEventListener("input", search);
+        $("pick").addEventListener("change", e => {
+          if (location.hash === "#" + e.target.value) route();
+          else location.hash = e.target.value;
+        });
+      })
+      .catch(() => {
+        $("month-title").textContent = "The papers didn't load";
+        $("list").replaceChildren(el("p", { className: "message", textContent: "Refresh the page to try again." }));
+      });
+  </script>
+</body>
+</html>
